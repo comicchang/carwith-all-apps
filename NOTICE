@@ -1,0 +1,6 @@
+CarWithAllApps
+Copyright (c) 2026 Contributors
+
+Licensed under the Apache License, Version 2.0 (the "License").
+Compile-time stubs under stubs/ mirror public Xposed API signatures solely as a build classpath dependency and are excluded from the compiled APK.
+This repository does NOT distribute OEM CarWith APKs, signing keystores, or user data.

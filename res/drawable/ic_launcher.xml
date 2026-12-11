@@ -1,0 +1,54 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- CarWithAllApps launcher icon: 车辆剪影 + 投屏信号波 -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+
+    <!-- 背景 -->
+    <path
+        android:fillColor="#0D47A1"
+        android:pathData="M0,0h108v108h-108z" />
+
+    <!-- 投屏信号波 -->
+    <path
+        android:strokeColor="#90CAF9"
+        android:strokeWidth="5"
+        android:strokeLineCap="round"
+        android:fillColor="#00000000"
+        android:pathData="M70,26 a16,16 0 0 1 16,16" />
+    <path
+        android:strokeColor="#90CAF9"
+        android:strokeWidth="5"
+        android:strokeLineCap="round"
+        android:fillColor="#00000000"
+        android:pathData="M70,38 a8,8 0 0 1 8,8" />
+
+    <!-- 车身 -->
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M20,66 L27,52 Q30,45 38,45 L66,45 Q74,45 77,52 L84,66 Q88,67 88,72 L88,77 Q88,81 84,81 L20,81 Q16,81 16,77 L16,72 Q16,67 20,66 Z" />
+
+    <!-- 车窗 -->
+    <path
+        android:fillColor="#0D47A1"
+        android:pathData="M36,52 L42,52 L42,60 L30,60 L34,52 Z" />
+    <path
+        android:fillColor="#0D47A1"
+        android:pathData="M46,52 L60,52 L66,60 L46,60 Z" />
+
+    <!-- 车轮 -->
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M33,81 m-9,0 a9,9 0 1,0 18,0 a9,9 0 1,0 -18,0" />
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M73,81 m-9,0 a9,9 0 1,0 18,0 a9,9 0 1,0 -18,0" />
+    <path
+        android:fillColor="#0D47A1"
+        android:pathData="M33,81 m-4,0 a4,4 0 1,0 8,0 a4,4 0 1,0 -8,0" />
+    <path
+        android:fillColor="#0D47A1"
+        android:pathData="M73,81 m-4,0 a4,4 0 1,0 8,0 a4,4 0 1,0 -8,0" />
+</vector>

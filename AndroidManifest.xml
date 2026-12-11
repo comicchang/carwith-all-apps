@@ -1,0 +1,54 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    package="com.carwith.allapps"
+    android:versionCode="1"
+    android:versionName="1.0">
+
+    <uses-sdk
+        android:minSdkVersion="29"
+        android:targetSdkVersion="33" />
+
+    <!-- Android 11+ package visibility: the settings UI enumerates the
+         launcher activities of every installed app. -->
+    <queries>
+        <intent>
+            <action android:name="android.intent.action.MAIN" />
+            <category android:name="android.intent.category.LAUNCHER" />
+        </intent>
+    </queries>
+
+    <application
+        android:allowBackup="false"
+        android:label="CarWithAllApps"
+        android:icon="@drawable/ic_launcher">
+
+        <meta-data
+            android:name="xposedmodule"
+            android:value="true" />
+        <meta-data
+            android:name="xposeddescription"
+            android:value="Remove CarWith (com.miui.carlink) app whitelist so all apps can be cast to the car head unit." />
+        <meta-data
+            android:name="xposedminversion"
+            android:value="82" />
+
+        <!-- Cross-process bridge for the hook side (com.miui.carlink): MainHook
+             reports CarWith's original whitelist via ContentResolver.call().
+             Exported without permission protection on purpose; only call() is
+             accepted and every branch is fail-safe. -->
+        <provider
+            android:name="com.carwith.allapps.DefaultAllowProvider"
+            android:authorities="com.carwith.allapps.defaultallow"
+            android:exported="true" />
+
+        <activity
+            android:name="com.carwith.allapps.ConfigActivity"
+            android:exported="true"
+            android:theme="@android:style/Theme.DeviceDefault.NoActionBar">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity>
+    </application>
+</manifest>
