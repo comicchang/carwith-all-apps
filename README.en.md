@@ -1,5 +1,7 @@
 <div align="center">
 
+<img src="docs/assets/icon.svg" width="84" height="84" alt="CarWithAllApps Icon" />
+
 # carwith-all-apps (CarWithAllApps)
 
 **Remove Xiaomi CarWith's cast allowlist so any installed launcher app can be cast to your vehicle head unit.**

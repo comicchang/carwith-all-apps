@@ -44,7 +44,7 @@ sh "$AOSP_D8" --min-api 26 --output "$OUT/dex" "$OUT/classes.jar"
 echo "== aapt2 compile + link"
 "$BT/aapt2" compile --dir "$ROOT/res" -o "$OUT/res.zip"
 "$BT/aapt2" link -I "$ANDROID_JAR" --manifest "$ROOT/AndroidManifest.xml" \
-  -R "$OUT/res.zip" -A "$ROOT/assets" -o "$OUT/base.apk"
+  -R "$OUT/res.zip" --auto-add-overlay -A "$ROOT/assets" -o "$OUT/base.apk"
 
 echo "== inject classes.dex"
 python3 "$ROOT/inject_dex.py" "$OUT/base.apk" "$OUT/dex/classes.dex"

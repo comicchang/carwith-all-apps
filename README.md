@@ -1,5 +1,7 @@
 <div align="center">
 
+<img src="docs/assets/icon.svg" width="84" height="84" alt="CarWithAllApps Icon" />
+
 # carwith-all-apps（CarWith 投屏解锁）
 
 **解除小米 CarWith 投屏应用白名单，让手机里任意桌面应用都能投屏到车机**

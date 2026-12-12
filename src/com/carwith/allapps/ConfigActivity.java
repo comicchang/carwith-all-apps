@@ -177,6 +177,13 @@ public class ConfigActivity extends Activity {
         tlp.rightMargin = dp(6);
         header.addView(themeBtn, tlp);
 
+        TextView restartPill = ui.pill("重启", ui.accentSoft, ui.accent);
+        restartPill.setOnClickListener(v -> HyperUi.restartScopedApps(this, restartPill, this::persist, null));
+        LinearLayout.LayoutParams rlp = new LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT);
+        rlp.rightMargin = dp(6);
+        header.addView(restartPill, rlp);
+
         statusBadge = ui.pill("已开启", ui.green, Color.WHITE);
         header.addView(statusBadge);
         page.addView(header, lpMatchWrap(0, dp(12)));
@@ -215,7 +222,12 @@ public class ConfigActivity extends Activity {
         LinearLayout.LayoutParams lp2 = new LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f);
         lp2.leftMargin = dp(8);
         batchRow.addView(btnNone, lp2);
-        ctrlCard.addView(batchRow);
+        ctrlCard.addView(batchRow, lpMatchWrap(0, dp(8)));
+
+        TextView btnRestartScope = ui.secondaryButton("重启作用域应用（CarWith）");
+        btnRestartScope.setOnClickListener(v -> HyperUi.restartScopedApps(
+                ConfigActivity.this, btnRestartScope, this::persist, null));
+        ctrlCard.addView(btnRestartScope);
         page.addView(ctrlCard, lpMatchWrap(0, dp(4)));
 
         // 分组：应用列表
