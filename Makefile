@@ -1,9 +1,16 @@
-.PHONY: help check test-unit test-immunity docs-check build
+.PHONY: help check test-java test-unit test-immunity docs-check build
 
 help:
-	@echo "Targets: check, test-unit, test-immunity, docs-check, build"
+	@echo "Targets: check, test-java, test-unit, test-immunity, docs-check, build"
 
-check: test-unit test-immunity docs-check
+check: test-java test-unit test-immunity docs-check
+
+test-java:
+	@mkdir -p out/test-classes
+	@javac --release 11 -d out/test-classes \
+		src/com/ooxxcc/carwithallapps/AppFilterPolicy.java \
+		tests/AppFilterPolicyTest.java
+	@java -cp out/test-classes com.ooxxcc.carwithallapps.AppFilterPolicyTest
 
 test-unit:
 	python3 -m unittest discover -s tests -p "test_*.py" -v

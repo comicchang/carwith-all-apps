@@ -67,9 +67,9 @@ CarWith 只在启动初始化白名单时读取配置，改完设置后需要强
 
 | 路径 | 用途 |
 |---|---|
-| `src/com/carwith/allapps/MainHook.java` | 核心 Hook（合成白名单条目、解除云控黑名单与全屏限制） |
-| `src/com/carwith/allapps/ConfigActivity.java` | 深色卡片配置界面（总开关、搜索、筛选、应用图标列表） |
-| `src/com/carwith/allapps/DefaultAllowProvider.java` | 原始白名单快照接收器（用于界面自动折叠原生已允许应用） |
+| `src/com/ooxxcc/carwithallapps/MainHook.java` | 核心 Hook（合成白名单条目、解除云控黑名单与全屏限制） |
+| `src/com/ooxxcc/carwithallapps/ConfigActivity.java` | 深色卡片配置界面（总开关、搜索、筛选、应用图标列表） |
+| `src/com/ooxxcc/carwithallapps/DefaultAllowProvider.java` | 原始白名单快照接收器（用于界面自动折叠原生已允许应用） |
 | `stubs/` | 仅编译期使用的 Xposed API 桩（不会打进 APK） |
 | `build.sh` & `inject_dex.py` | 纯命令行可复现构建链 |
 | `tests/test_repo_hygiene.py` | 脱敏、二进制白名单与 `inject_dex.py` 自动化门禁 |

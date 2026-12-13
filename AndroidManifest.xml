@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
-    package="com.carwith.allapps"
+    package="com.ooxxcc.carwithallapps"
     android:versionCode="1"
     android:versionName="1.0">
 
@@ -41,12 +41,12 @@
              Exported without permission protection on purpose; only call() is
              accepted and every branch is fail-safe. -->
         <provider
-            android:name="com.carwith.allapps.DefaultAllowProvider"
-            android:authorities="com.carwith.allapps.defaultallow"
+            android:name="com.ooxxcc.carwithallapps.DefaultAllowProvider"
+            android:authorities="com.ooxxcc.carwithallapps.defaultallow"
             android:exported="true" />
 
         <activity
-            android:name="com.carwith.allapps.ConfigActivity"
+            android:name="com.ooxxcc.carwithallapps.ConfigActivity"
             android:exported="true"
             android:theme="@android:style/Theme.DeviceDefault.NoActionBar">
             <intent-filter>

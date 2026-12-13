@@ -1,4 +1,4 @@
-package com.carwith.allapps;
+package com.ooxxcc.carwithallapps;
 
 import android.app.Activity;
 import android.content.Context;
@@ -10,7 +10,6 @@ import android.content.pm.PackageManager;
 import android.content.pm.ResolveInfo;
 import android.graphics.Color;
 import android.graphics.Typeface;
-import android.graphics.drawable.ColorDrawable;
 import android.graphics.drawable.Drawable;
 import android.graphics.drawable.GradientDrawable;
 import android.os.Bundle;
@@ -54,7 +53,7 @@ public class ConfigActivity extends Activity {
     private static final String PREFS_NAME = "config";
     private static final String KEY_MASTER_ENABLED = "master_enabled";
     private static final String KEY_ENABLED_APPS = "enabled_apps";
-    private static final String NONE_SENTINEL = "com.carwith.allapps.none";
+    private static final String NONE_SENTINEL = AppFilterPolicy.NONE_SENTINEL;
 
     private HyperUi ui;
     private Switch masterSwitch;
@@ -106,35 +105,6 @@ public class ConfigActivity extends Activity {
     private static final int FILTER_ALL = 0;
     private static final int FILTER_CHECKED = 1;
     private static final int FILTER_UNCHECKED = 2;
-
-    // 银行/金融类应用默认隐藏，防止误投屏到车机
-    private static final String[] FINANCE_KEYWORDS = {
-            "bank", "icbc", "abc", "cmb", "boc", "cib", "ceb", "psbc", "unionpay",
-            "pay", "finance", "wemoney", "zhongan", "airstar", "hsbc", "livibank",
-            "jrapp", "alipay", "mipay", "longbridge", "钱包", "证券", "长桥", "银行",
-    };
-    private static final String[] FINANCE_PACKAGES = {
-            "cmb.pb",
-            "com.android.bankabc",
-            "com.icbc",
-            "com.icbc.elife",
-            "com.icbc.icbcasia",
-            "com.chinamworld.bocmbci",
-            "com.cib.cibmb",
-            "com.cgbchina.xpt",
-            "com.cs_credit_bank",
-            "com.ecitic.bank.mobile",
-            "com.webank.wemoney",
-            "com.zhongan.ibank",
-            "com.airstarbank.mobilebanking",
-            "hk.com.hsbc.hsbchkmobilebanking",
-            "com.livibank.hk",
-            "com.unionpay",
-            "com.mipay.wallet",
-            "hk.alipay.wallet",
-            "com.eg.android.AlipayGphone",
-            "com.umetrip.android.msky.app",
-    };
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -201,7 +171,7 @@ public class ConfigActivity extends Activity {
         masterSwitch = new Switch(this);
         ctrlCard.addView(ui.switchRow("🚗", ui.accent,
                 "启用全应用投屏解锁",
-                "关闭后立刻恢复 CarWith 原厂白名单", masterSwitch), lpMatchWrap(0, dp(10)));
+                "关闭后恢复 CarWith 原厂白名单（重启 CarWith 使内部缓存彻底还原）", masterSwitch), lpMatchWrap(0, dp(10)));
 
         LinearLayout batchRow = new LinearLayout(this);
         batchRow.setOrientation(LinearLayout.HORIZONTAL);
@@ -453,26 +423,28 @@ public class ConfigActivity extends Activity {
             launcherVisible.clear();
         }
 
-        try {
-            Intent intent = new Intent(Intent.ACTION_MAIN);
-            intent.addCategory(Intent.CATEGORY_LAUNCHER);
-            List<ResolveInfo> resolved = pm.queryIntentActivities(intent, 0);
-            if (resolved != null) {
-                for (ResolveInfo ri : resolved) {
-                    if (ri.activityInfo == null || ri.activityInfo.packageName == null) continue;
-                    String pkg = ri.activityInfo.packageName;
-                    if (byPkg.containsKey(pkg)) continue;
-                    if (launcherOk && !launcherVisible.contains(pkg)) continue;
-                    CharSequence label = ri.loadLabel(pm);
-                    Drawable icon = null;
-                    try {
-                        icon = ri.loadIcon(pm);
-                    } catch (Throwable ignored) {
+        for (String category : new String[]{Intent.CATEGORY_LAUNCHER, Intent.CATEGORY_LEANBACK_LAUNCHER}) {
+            try {
+                Intent intent = new Intent(Intent.ACTION_MAIN);
+                intent.addCategory(category);
+                List<ResolveInfo> resolved = pm.queryIntentActivities(intent, 0);
+                if (resolved != null) {
+                    for (ResolveInfo ri : resolved) {
+                        if (ri.activityInfo == null || ri.activityInfo.packageName == null) continue;
+                        String pkg = ri.activityInfo.packageName;
+                        if (byPkg.containsKey(pkg)) continue;
+                        if (launcherOk && Intent.CATEGORY_LAUNCHER.equals(category) && !launcherVisible.contains(pkg)) continue;
+                        CharSequence label = ri.loadLabel(pm);
+                        Drawable icon = null;
+                        try {
+                            icon = ri.loadIcon(pm);
+                        } catch (Throwable ignored) {
+                        }
+                        byPkg.put(pkg, new AppEntry(label != null ? label.toString() : pkg, pkg, icon));
                     }
-                    byPkg.put(pkg, new AppEntry(label != null ? label.toString() : pkg, pkg, icon));
                 }
+            } catch (Throwable ignored) {
             }
-        } catch (Throwable ignored) {
         }
 
         Set<String> defaultAllowed = readDefaultAllowSnapshot();
@@ -510,15 +482,7 @@ public class ConfigActivity extends Activity {
     }
 
     private static boolean isFinanceApp(String pkg, String label) {
-        String p = pkg == null ? "" : pkg.toLowerCase(Locale.ROOT);
-        String l = label == null ? "" : label.toLowerCase(Locale.ROOT);
-        for (String known : FINANCE_PACKAGES) {
-            if (p.equals(known)) return true;
-        }
-        for (String keyword : FINANCE_KEYWORDS) {
-            if (p.contains(keyword) || l.contains(keyword)) return true;
-        }
-        return false;
+        return AppFilterPolicy.isFinanceApp(pkg, label);
     }
 
     private void setAllChecked(boolean checked) {
@@ -535,24 +499,23 @@ public class ConfigActivity extends Activity {
     }
 
     private void persist() {
-        Set<String> enabled = new HashSet<>();
+        Set<String> checked = new HashSet<>();
         boolean anyUnchecked = false;
         for (AppRow row : rows) {
             if (row.checkBox.isChecked()) {
-                enabled.add(row.pkg);
+                checked.add(row.pkg);
             } else {
                 anyUnchecked = true;
             }
         }
-        if (enabled.isEmpty()) {
-            enabled.add(NONE_SENTINEL);
-        } else if (!anyUnchecked) {
-            enabled.clear();
-        }
-        getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE).edit()
+        Set<String> encoded = AppFilterPolicy.encodeEnabledApps(checked, anyUnchecked);
+        boolean ok = getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE).edit()
                 .putBoolean(KEY_MASTER_ENABLED, masterSwitch.isChecked())
-                .putStringSet(KEY_ENABLED_APPS, enabled)
+                .putStringSet(KEY_ENABLED_APPS, encoded)
                 .commit();
+        if (!ok) {
+            Toast.makeText(this, "保存配置失败，请重试", Toast.LENGTH_SHORT).show();
+        }
     }
 
     private LinearLayout makeCard() {

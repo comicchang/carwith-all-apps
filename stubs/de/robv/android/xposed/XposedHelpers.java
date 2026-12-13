@@ -15,6 +15,10 @@ public final class XposedHelpers {
         throw new UnsupportedOperationException("stub");
     }
 
+    public static Class<?> findClassIfExists(String className, ClassLoader classLoader) {
+        throw new UnsupportedOperationException("stub");
+    }
+
     public static Object newInstance(Class<?> clazz, Object... args) {
         throw new UnsupportedOperationException("stub");
     }

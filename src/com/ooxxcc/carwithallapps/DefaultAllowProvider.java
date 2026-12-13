@@ -1,12 +1,15 @@
-package com.carwith.allapps;
+package com.ooxxcc.carwithallapps;
 
 import android.content.ContentProvider;
 import android.content.ContentValues;
 import android.content.Context;
 import android.content.SharedPreferences;
+import android.content.pm.ApplicationInfo;
 import android.database.Cursor;
 import android.net.Uri;
+import android.os.Binder;
 import android.os.Bundle;
+import android.os.Process;
 
 import java.util.ArrayList;
 import java.util.HashSet;
@@ -14,86 +17,78 @@ import java.util.List;
 import java.util.Set;
 
 /**
- * Cross-process snapshot of CarWith's original default whitelist.
+ * CarWith 原厂白名单快照与模块配置的跨进程桥接 Provider。
  *
- * MainHook runs inside com.miui.carlink, whose SELinux domain can neither read
- * nor write this app's private data dir; this exported provider is the only
- * bridge. The hook side sends the original (pre-merge) whitelist package names
- * through ContentResolver.call() with METHOD_SET; everything is persisted into
- * prefs "snapshot" / key "default_allow" so ConfigActivity can hide the
- * packages CarWith allows anyway.
- *
- * Unprotected (no read/write permission): the data is a package-name list
- * already visible to anyone; calls are only ever written, and every entry is
- * wrapped in try/catch so a malformed caller can never crash the provider
- * (and thereby the app) process.
+ * 仅允许模块自身 UID 与 CarWith (com.miui.carlink) UID 调用，拒绝其他第三方应用读写。
  */
 public class DefaultAllowProvider extends ContentProvider {
 
-    public static final String AUTHORITY = "com.carwith.allapps.defaultallow";
+    public static final String AUTHORITY = "com.ooxxcc.carwithallapps.defaultallow";
     public static final String METHOD_SET = "set_default_allow";
-
-    /** Read-back channel for MainHook when XSharedPreferences is unreadable. */
     public static final String METHOD_GET_CONFIG = "get_config";
 
-    /** Prefs file and key the snapshot persists into (read by ConfigActivity). */
     public static final String SNAPSHOT_PREFS = "snapshot";
     public static final String SNAPSHOT_KEY = "default_allow";
 
-    // Same persistence contract as ConfigActivity (MainHook's fallback reader
-    // decodes these through METHOD_GET_CONFIG).
+    private static final String TARGET_PKG = "com.miui.carlink";
     private static final String CONFIG_PREFS = "config";
     private static final String KEY_MASTER_ENABLED = "master_enabled";
     private static final String KEY_ENABLED_APPS = "enabled_apps";
-    /** enabled_apps sentinel: one fake member => everything unchecked in the UI. */
-    private static final String NONE_SENTINEL = "com.carwith.allapps.none";
+    private static final int MAX_SNAPSHOT_PACKAGES = 512;
 
     @Override
     public boolean onCreate() {
         return true;
     }
 
+    /** 仅放行模块自身进程与宿主 com.miui.carlink 进程。 */
+    private boolean isAuthorizedCaller(Context ctx) {
+        int callingUid = Binder.getCallingUid();
+        if (callingUid == Process.myUid()) {
+            return true;
+        }
+        try {
+            ApplicationInfo info = ctx.getPackageManager().getApplicationInfo(TARGET_PKG, 0);
+            if (info != null && info.uid == callingUid) {
+                return true;
+            }
+        } catch (Throwable ignored) {
+        }
+        String callingPkg = getCallingPackage();
+        return TARGET_PKG.equals(callingPkg) || ctx.getPackageName().equals(callingPkg);
+    }
+
     @Override
     public Bundle call(String method, String arg, Bundle extras) {
+        Context ctx = getContext();
+        if (ctx == null) {
+            return null;
+        }
+        if (!isAuthorizedCaller(ctx)) {
+            throw new SecurityException("Unauthorized caller uid=" + Binder.getCallingUid());
+        }
         if (METHOD_GET_CONFIG.equals(method)) {
-            return getConfig();
+            return getConfig(ctx);
         }
         if (!METHOD_SET.equals(method)) {
             return null;
         }
         List<String> pkgs = packagesFrom(extras);
         try {
-            Context ctx = getContext();
-            if (ctx == null) {
+            if (pkgs.isEmpty()) {
                 return null;
             }
             SharedPreferences prefs =
                     ctx.getSharedPreferences(SNAPSHOT_PREFS, Context.MODE_PRIVATE);
-            if (pkgs.isEmpty()) {
-                // An empty report would otherwise erase a good snapshot; the
-                // hook only reports real lists, so treat this as "unknown".
-                return null;
-            }
             prefs.edit().putStringSet(SNAPSHOT_KEY, new HashSet<>(pkgs)).apply();
         } catch (Throwable ignored) {
-            // Persisting must never crash the provider process.
         }
         return null;
     }
 
-    /**
-     * Serves the UI's persisted config to the hook process over the same
-     * exported provider. Empty enabled set is reported as an EMPTY list (not
-     * omitted) so the reader can tell "unrestricted" (empty list) from a
-     * broken read (ok=false).
-     */
-    private Bundle getConfig() {
+    private Bundle getConfig(Context ctx) {
         Bundle out = new Bundle();
         try {
-            Context ctx = getContext();
-            if (ctx == null) {
-                return out;
-            }
             SharedPreferences prefs =
                     ctx.getSharedPreferences(CONFIG_PREFS, Context.MODE_PRIVATE);
             out.putBoolean("ok", true);
@@ -109,7 +104,6 @@ public class DefaultAllowProvider extends ContentProvider {
             }
             out.putStringArrayList("enabled", apps);
         } catch (Throwable ignored) {
-            // ok stays false: the hook reader falls back to its default.
         }
         return out;
     }
@@ -123,7 +117,10 @@ public class DefaultAllowProvider extends ContentProvider {
             ArrayList<String> list = extras.getStringArrayList("packages");
             if (list != null) {
                 for (String pkg : list) {
-                    if (pkg != null && !pkg.isEmpty()) {
+                    if (pkgs.size() >= MAX_SNAPSHOT_PACKAGES) {
+                        break;
+                    }
+                    if (AppFilterPolicy.isValidPackageName(pkg)) {
                         pkgs.add(pkg);
                     }
                 }
@@ -132,9 +129,6 @@ public class DefaultAllowProvider extends ContentProvider {
         }
         return pkgs;
     }
-
-    // Reading is not part of the protocol: query/insert/update/delete/type
-    // either reject or no-op; nothing here is worth serving cross-process.
 
     @Override
     public Cursor query(Uri uri, String[] projection, String selection,

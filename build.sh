@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Build CarWithAllApps (com.carwith.allapps) Xposed/Vector module APK.
+# Build CarWithAllApps (com.ooxxcc.carwithallapps) Xposed/Vector module APK.
 # Toolchain: javac + AOSP prebuilts (android.jar, zipalign, d8) + Android build-tools (aapt2, apksigner).
 set -euo pipefail
 
