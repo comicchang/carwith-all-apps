@@ -29,6 +29,12 @@ import android.widget.Switch;
 import android.widget.TextView;
 import android.widget.Toast;
 
+import com.ooxxcc.evaui.EvaTelemetryViews.MagiTriadView;
+import com.ooxxcc.evaui.EvaTelemetryViews.SectorTableView;
+import com.ooxxcc.evaui.EvaTelemetryViews.SegmentedMeterView;
+import com.ooxxcc.evaui.EvaTelemetryViews.SevenSegmentView;
+import com.ooxxcc.evaui.EvaUi;
+
 import java.text.Collator;
 import java.util.ArrayList;
 import java.util.Collections;
@@ -63,6 +69,10 @@ public class ConfigActivity extends Activity {
     private TextView tabUnchecked;
     private LinearLayout listContainer;
     private TextView emptyHint;
+    private MagiTriadView mTriad;
+    private SevenSegmentView mSegCount;
+    private SegmentedMeterView mMeter;
+    private SectorTableView mRules;
 
     private final List<AppRow> rows = new ArrayList<>();
     private int currentFilter = FILTER_ALL;
@@ -145,7 +155,7 @@ public class ConfigActivity extends Activity {
         telemetryRow.addView(themeBtn, tlp);
 
         TextView restartPill = ui.chip("REBOOT", ui.accentSoft, ui.accent, ui.accent);
-        restartPill.setOnClickListener(v -> EvaUi.restartScopedApps(this, restartPill, this::persist, null));
+        restartPill.setOnClickListener(v -> HyperUi.restartScopedApps(this, restartPill, this::persist, null));
         LinearLayout.LayoutParams rlp = new LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
         rlp.rightMargin = dp(6);
@@ -198,6 +208,34 @@ public class ConfigActivity extends Activity {
         guideCard.addView(gBody);
         page.addView(guideCard, lpMatchWrap(0, dp(4)));
 
+        // MAGI-05 遥测面板：三节点共识 / 解锁计数 / 覆盖比例 / 钩子状态表
+        page.addView(ui.sectionHeader("解锁遥测", "MAGI-05.TELEMETRY"));
+        LinearLayout teleCard = ui.card(ui.green);
+        mTriad = ui.magiTriad(
+                new String[]{"CARWITH", "WHITELIST", "LAUNCHER"},
+                new int[]{MagiTriadView.STATE_OFFLINE, MagiTriadView.STATE_OFFLINE, MagiTriadView.STATE_OFFLINE},
+                "OFF");
+        teleCard.addView(mTriad, lpMatchWrap(0, dp(8)));
+
+        LinearLayout countRow = new LinearLayout(this);
+        countRow.setOrientation(LinearLayout.HORIZONTAL);
+        countRow.setGravity(Gravity.CENTER_VERTICAL);
+        countRow.setPadding(0, dp(6), 0, dp(4));
+        countRow.addView(ui.mono("UNLOCKED APP COUNT // 已解锁应用", 9.5f, ui.muted, true),
+                new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
+        mSegCount = ui.sevenSegment(3, "0");
+        mSegCount.setColor(ui.green);
+        countRow.addView(mSegCount, new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT));
+        teleCard.addView(countRow);
+
+        mMeter = ui.segmentedMeter(16, 0f, "WHITELIST COVERAGE // 白名单覆盖");
+        teleCard.addView(mMeter, lpMatchWrap(0, dp(8)));
+
+        mRules = ui.sectorTable("HOOK", "TARGET", "STATE");
+        teleCard.addView(mRules, lpMatchWrap(0, dp(8)));
+        page.addView(teleCard, lpMatchWrap(0, dp(4)));
+
         // 分组：投屏总控
         page.addView(ui.sectionHeader("投屏总控", "MASTER"));
         LinearLayout ctrlCard = makeCard();
@@ -228,7 +266,7 @@ public class ConfigActivity extends Activity {
         ctrlCard.addView(batchRow, lpMatchWrap(0, dp(8)));
 
         TextView btnRestartScope = ui.secondaryButton("REBOOT // 重启 CarWith");
-        btnRestartScope.setOnClickListener(v -> EvaUi.restartScopedApps(
+        btnRestartScope.setOnClickListener(v -> HyperUi.restartScopedApps(
                 ConfigActivity.this, btnRestartScope, this::persist, null));
         ctrlCard.addView(btnRestartScope);
         page.addView(ctrlCard, lpMatchWrap(0, dp(4)));
@@ -404,6 +442,33 @@ public class ConfigActivity extends Activity {
         String snapNote = defaultAllowCount > 0 ? (" · 已隐藏原厂 " + defaultAllowCount + " 个") : "";
         countSummary.setText("已勾选 " + checkedCount + " / " + rows.size() + snapNote);
         emptyHint.setVisibility(visibleCount == 0 ? View.VISIBLE : View.GONE);
+        refreshTelemetry(checkedCount);
+    }
+
+    private void refreshTelemetry(int checkedCount) {
+        if (mTriad == null) return;
+        boolean masterOn = masterSwitch.isChecked();
+        int total = rows.size();
+        mTriad.setNode(0, "CARWITH", masterOn
+                ? MagiTriadView.STATE_ONLINE : MagiTriadView.STATE_OFFLINE);
+        mTriad.setNode(1, "WHITELIST", total > 0
+                ? MagiTriadView.STATE_ONLINE : MagiTriadView.STATE_DEGRADED);
+        mTriad.setNode(2, "LAUNCHER", checkedCount > 0
+                ? MagiTriadView.STATE_ONLINE : MagiTriadView.STATE_DEGRADED);
+        mTriad.setConsensus(masterOn ? "ONLINE" : "PAUSED");
+        String cnt = checkedCount < 1000 ? String.valueOf(checkedCount) : "999";
+        mSegCount.setValue(cnt);
+        float ratio = total > 0 ? checkedCount / (float) total : 0f;
+        mMeter.setRatio(ratio);
+        mRules.clearRows();
+        mRules.addRow(masterOn ? ui.green : ui.red,
+                "master.gate", "carlink", masterOn ? "UNLOCK" : "STOCK");
+        mRules.addRow(total > 0 ? ui.green : ui.yellow,
+                "allowlist", "scope", total > 0 ? "ACTIVE" : "EMPTY");
+        mRules.addRow(checkedCount > 0 ? ui.green : ui.muted,
+                "launcher.adapter", "ui", checkedCount > 0 ? "EXPOSE" : "IDLE");
+        mRules.addRow(defaultAllowCount > 0 ? ui.green : ui.muted,
+                "bank.filter", "policy", defaultAllowCount > 0 ? "HIDE" : "OFF");
     }
 
     private void updateChipStyle(TextView chip, boolean active) {
