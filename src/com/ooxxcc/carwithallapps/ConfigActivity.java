@@ -130,72 +130,83 @@ public class ConfigActivity extends Activity {
         page.setPadding(dp(14), dp(12), dp(14), dp(28));
         ui.resetSectionCounter();
 
-        LinearLayout telemetryRow = new LinearLayout(this);
-        telemetryRow.setOrientation(LinearLayout.HORIZONTAL);
-        telemetryRow.setGravity(Gravity.CENTER_VERTICAL);
-        telemetryRow.addView(ui.mono("MAGI-05 // CARWITH.ALL", 10f, ui.accent, true),
-                new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
+        if (ui.isEva()) {
+            LinearLayout telemetryRow = new LinearLayout(this);
+            telemetryRow.setOrientation(LinearLayout.HORIZONTAL);
+            telemetryRow.setGravity(Gravity.CENTER_VERTICAL);
+            telemetryRow.addView(ui.mono("MAGI-05 // CARWITH.ALL", 10f, ui.accent, true),
+                    new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
 
-        TextView themeBtn = ui.chip(EvaUi.themeModeLabel(this), ui.surface, ui.text, ui.borderBright);
-        themeBtn.setOnClickListener(v -> {
-            EvaUi.cycleThemeMode(this);
-            recreate();
-        });
-        LinearLayout.LayoutParams tlp = new LinearLayout.LayoutParams(
-                ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
-        tlp.rightMargin = dp(6);
-        telemetryRow.addView(themeBtn, tlp);
+            TextView themeBtn = ui.chip(EvaUi.themeModeLabel(this), ui.surface, ui.text, ui.borderBright);
+            themeBtn.setOnClickListener(v -> {
+                EvaUi.cycleThemeMode(this);
+                recreate();
+            });
+            LinearLayout.LayoutParams tlp = new LinearLayout.LayoutParams(
+                    ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+            tlp.rightMargin = dp(6);
+            telemetryRow.addView(themeBtn, tlp);
 
-        TextView restartPill = ui.chip("REBOOT", ui.accentSoft, ui.accent, ui.accent);
-        restartPill.setOnClickListener(v -> HyperUi.restartScopedApps(this, restartPill, this::persist, null));
-        LinearLayout.LayoutParams rlp = new LinearLayout.LayoutParams(
-                ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
-        rlp.rightMargin = dp(6);
-        telemetryRow.addView(restartPill, rlp);
+            TextView restartPill = ui.chip("REBOOT", ui.accentSoft, ui.accent, ui.accent);
+            restartPill.setOnClickListener(v -> HyperUi.restartScopedApps(this, restartPill, this::persist, null));
+            LinearLayout.LayoutParams rlp = new LinearLayout.LayoutParams(
+                    ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+            rlp.rightMargin = dp(6);
+            telemetryRow.addView(restartPill, rlp);
 
-        statusBadge = ui.chip("● ARMED", ui.greenSoft, ui.green, ui.green);
-        telemetryRow.addView(statusBadge);
-        page.addView(telemetryRow, lpMatchWrap(0, dp(10)));
+            statusBadge = ui.chip("● ARMED", ui.greenSoft, ui.green, ui.green);
+            telemetryRow.addView(statusBadge);
+            page.addView(telemetryRow, lpMatchWrap(0, dp(10)));
 
-        LinearLayout header = new LinearLayout(this);
-        header.setOrientation(LinearLayout.HORIZONTAL);
-        header.setGravity(Gravity.CENTER_VERTICAL);
-        View rail = new View(this);
-        rail.setBackgroundColor(ui.accent);
-        LinearLayout.LayoutParams railLp = new LinearLayout.LayoutParams(dp(3), dp(36));
-        railLp.rightMargin = dp(10);
-        header.addView(rail, railLp);
+            LinearLayout header = new LinearLayout(this);
+            header.setOrientation(LinearLayout.HORIZONTAL);
+            header.setGravity(Gravity.CENTER_VERTICAL);
+            View rail = new View(this);
+            rail.setBackgroundColor(ui.accent);
+            LinearLayout.LayoutParams railLp = new LinearLayout.LayoutParams(dp(3), dp(36));
+            railLp.rightMargin = dp(10);
+            header.addView(rail, railLp);
 
-        LinearLayout titleBox = new LinearLayout(this);
-        titleBox.setOrientation(LinearLayout.VERTICAL);
-        TextView title = makeText("CARWITH.UNLOCK", 23, ui.text, true);
-        if (Build.VERSION.SDK_INT >= 21) title.setLetterSpacing(0.08f);
-        TextView sub = ui.mono("NERV CARLINK BRIDGE // 解除车机白名单 · 自由选择投屏应用", 10f, ui.muted, false);
-        sub.setPadding(0, dp(2), 0, 0);
-        titleBox.addView(title);
-        titleBox.addView(sub);
-        header.addView(titleBox, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
-        page.addView(header, lpMatchWrap(0, dp(10)));
+            LinearLayout titleBox = new LinearLayout(this);
+            titleBox.setOrientation(LinearLayout.VERTICAL);
+            TextView title = makeText("CARWITH.UNLOCK", 23, ui.text, true);
+            if (Build.VERSION.SDK_INT >= 21) title.setLetterSpacing(0.08f);
+            TextView sub = ui.mono("NERV CARLINK BRIDGE // 解除车机白名单 · 自由选择投屏应用", 10f, ui.muted, false);
+            sub.setPadding(0, dp(2), 0, 0);
+            titleBox.addView(title);
+            titleBox.addView(sub);
+            header.addView(titleBox, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
+            page.addView(header, lpMatchWrap(0, dp(10)));
+            page.addView(ui.headerRule(), lpMatchWrap(0, dp(10)));
+        } else {
+            LinearLayout topBar = new LinearLayout(this);
+            topBar.setOrientation(LinearLayout.HORIZONTAL);
+            topBar.setGravity(Gravity.CENTER_VERTICAL);
+            topBar.addView(makeText("CarWith 全应用解锁", 22, ui.text, true),
+                    new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
 
-        LinearLayout ruleBar = new LinearLayout(this);
-        ruleBar.setOrientation(LinearLayout.HORIZONTAL);
-        View ruleA = new View(this);
-        ruleA.setBackgroundColor(ui.accent);
-        ruleBar.addView(ruleA, new LinearLayout.LayoutParams(dp(56), dp(2)));
-        View ruleB = new View(this);
-        ruleB.setBackgroundColor(ui.border);
-        LinearLayout.LayoutParams rblp = new LinearLayout.LayoutParams(0, Math.max(1, dp(1)), 1f);
-        rblp.gravity = Gravity.BOTTOM;
-        ruleBar.addView(ruleB, rblp);
-        page.addView(ruleBar, lpMatchWrap(0, dp(10)));
+            TextView restartPill = ui.chip("重启生效", ui.accentSoft, ui.accent, ui.accent);
+            restartPill.setOnClickListener(v -> HyperUi.restartScopedApps(this, restartPill, this::persist, null));
+            LinearLayout.LayoutParams rlp = new LinearLayout.LayoutParams(
+                    ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+            rlp.rightMargin = dp(6);
+            topBar.addView(restartPill, rlp);
+
+            statusBadge = ui.chip("已启用", ui.greenSoft, ui.green, ui.green);
+            topBar.addView(statusBadge);
+            page.addView(topBar, lpMatchWrap(dp(4), dp(4)));
+
+            TextView sub = makeText("解除车机白名单，自由选择可投屏到 CarWith 的应用", 12.5f, ui.muted, false);
+            page.addView(sub, lpMatchWrap(0, dp(12)));
+        }
 
         // 卡片 1：3 步上手说明
         LinearLayout guideCard = ui.card(ui.accent);
         guideCard.setPadding(dp(14), dp(10), dp(12), dp(10));
-        guideCard.addView(ui.mono("BRIEFING // QUICK START", 9.5f, ui.accent, true));
+        guideCard.addView(ui.mono(ui.pick("BRIEFING // QUICK START", "使用说明"), ui.isEva() ? 9.5f : 12.5f, ui.accent, true));
         TextView gBody = makeText(
-                "3 步上手：1. Vector 勾选「智能出行 (com.miui.carlink)」  2. 勾选要投屏的应用（自动保存）  3. 点「REBOOT」重启 CarWith 生效。原生已支持与银行类 App 已自动隐藏。",
-                11.5f, ui.muted, false);
+                "3 步上手：1. Vector 勾选「智能出行 (com.miui.carlink)」  2. 勾选要投屏的应用（自动保存）  3. 点「" + ui.pick("REBOOT", "重启生效") + "」重启 CarWith 生效。原生已支持与银行类 App 已自动隐藏。",
+                12f, ui.muted, false);
         gBody.setPadding(0, dp(4), 0, 0);
         guideCard.addView(gBody);
         page.addView(guideCard, lpMatchWrap(0, dp(4)));
@@ -210,7 +221,7 @@ public class ConfigActivity extends Activity {
 
         LinearLayout batchRow = new LinearLayout(this);
         batchRow.setOrientation(LinearLayout.HORIZONTAL);
-        TextView btnAll = ui.primaryButton("SELECT ALL // 全选");
+        TextView btnAll = ui.primaryButton(ui.pick("SELECT ALL // 全选", "全选"));
         btnAll.setOnClickListener(v -> {
             setAllChecked(true);
             Toast.makeText(ConfigActivity.this, "已勾选全部可投屏应用", Toast.LENGTH_SHORT).show();
@@ -219,7 +230,7 @@ public class ConfigActivity extends Activity {
         lp1.rightMargin = dp(6);
         batchRow.addView(btnAll, lp1);
 
-        TextView btnNone = ui.secondaryButton("CLEAR ALL // 全清");
+        TextView btnNone = ui.secondaryButton(ui.pick("CLEAR ALL // 全清", "全清"));
         btnNone.setOnClickListener(v -> {
             setAllChecked(false);
             Toast.makeText(ConfigActivity.this, "已取消全部额外应用", Toast.LENGTH_SHORT).show();
@@ -229,11 +240,14 @@ public class ConfigActivity extends Activity {
         batchRow.addView(btnNone, lp2);
         ctrlCard.addView(batchRow, lpMatchWrap(0, dp(8)));
 
-        TextView btnRestartScope = ui.secondaryButton("REBOOT // 重启 CarWith");
+        TextView btnRestartScope = ui.secondaryButton(ui.pick("REBOOT // 重启 CarWith", "重启 CarWith 使设置生效"));
         btnRestartScope.setOnClickListener(v -> HyperUi.restartScopedApps(
                 ConfigActivity.this, btnRestartScope, this::persist, null));
         ctrlCard.addView(btnRestartScope);
         page.addView(ctrlCard, lpMatchWrap(0, dp(4)));
+
+        // 分组：界面风格（标准界面 ↔ EVA 主题切换）
+        ui.addAppearanceSection(this, page);
 
         // 分组：应用列表
         LinearLayout listSecRow = new LinearLayout(this);
@@ -241,28 +255,28 @@ public class ConfigActivity extends Activity {
         listSecRow.setGravity(Gravity.CENTER_VERTICAL);
         listSecRow.addView(ui.sectionHeader("应用选择", "ALLOWLIST"),
                 new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
-        countSummary = ui.mono("", 10f, ui.muted, false);
+        countSummary = ui.mono("", ui.isEva() ? 10f : 11.5f, ui.muted, false);
         countSummary.setPadding(dp(6), dp(10), dp(2), dp(2));
         listSecRow.addView(countSummary);
         page.addView(listSecRow);
 
         LinearLayout listCard = makeCard();
         searchInput = new EditText(this);
-        searchInput.setHint("> SEARCH // 搜索应用名称或包名…");
+        searchInput.setHint(ui.pick("> SEARCH // 搜索应用名称或包名…", "搜索应用名称或包名…"));
         searchInput.setHintTextColor(ui.muted);
         searchInput.setTextColor(ui.text);
-        searchInput.setTextSize(12.5f);
-        searchInput.setTypeface(Typeface.MONOSPACE);
+        searchInput.setTextSize(ui.isEva() ? 12.5f : 14f);
+        searchInput.setTypeface(ui.isEva() ? Typeface.MONOSPACE : Typeface.DEFAULT);
         searchInput.setSingleLine(true);
-        searchInput.setPadding(dp(12), dp(9), dp(12), dp(9));
+        searchInput.setPadding(dp(12), dp(10), dp(12), dp(10));
         searchInput.setBackground(ui.chamfer(ui.surface, ui.border, 4));
         listCard.addView(searchInput, lpMatchWrap(0, dp(10)));
 
         LinearLayout filterRow = new LinearLayout(this);
         filterRow.setOrientation(LinearLayout.HORIZONTAL);
-        tabAll = makeFilterChip("01 全部", FILTER_ALL);
-        tabChecked = makeFilterChip("02 已允许", FILTER_CHECKED);
-        tabUnchecked = makeFilterChip("03 已排除", FILTER_UNCHECKED);
+        tabAll = makeFilterChip(ui.pick("01 全部", "全部"), FILTER_ALL);
+        tabChecked = makeFilterChip(ui.pick("02 已允许", "已允许"), FILTER_CHECKED);
+        tabUnchecked = makeFilterChip(ui.pick("03 已排除", "已排除"), FILTER_UNCHECKED);
         addChip(filterRow, tabAll, true);
         addChip(filterRow, tabChecked, true);
         addChip(filterRow, tabUnchecked, false);
@@ -280,7 +294,7 @@ public class ConfigActivity extends Activity {
         }
         listCard.addView(listContainer);
 
-        emptyHint = ui.mono("NO MATCH // 没有匹配的应用", 12f, ui.muted, false);
+        emptyHint = ui.mono(ui.pick("NO MATCH // 没有匹配的应用", "没有匹配的应用"), 12f, ui.muted, false);
         emptyHint.setGravity(Gravity.CENTER);
         emptyHint.setPadding(0, dp(16), 0, dp(8));
         emptyHint.setVisibility(View.GONE);
@@ -379,9 +393,9 @@ public class ConfigActivity extends Activity {
 
     private void refreshHeaderAndFilter() {
         boolean masterOn = masterSwitch.isChecked();
-        statusBadge.setText(masterOn ? "● ARMED" : "○ PAUSED");
+        statusBadge.setText(masterOn ? ui.pick("● ARMED", "已启用") : ui.pick("○ PAUSED", "已暂停"));
         statusBadge.setTextColor(masterOn ? ui.green : ui.muted);
-        statusBadge.setBackground(ui.chamfer(masterOn ? ui.greenSoft : ui.surface, masterOn ? ui.green : ui.border, 4));
+        statusBadge.setBackground(ui.rounded(masterOn ? ui.greenSoft : ui.surface, masterOn ? ui.green : ui.border, 999));
 
         updateChipStyle(tabAll, currentFilter == FILTER_ALL);
         updateChipStyle(tabChecked, currentFilter == FILTER_CHECKED);
