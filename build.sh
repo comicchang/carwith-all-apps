@@ -68,4 +68,5 @@ fi
   --out "$OUT/CarWithAllApps.apk" "$OUT/aligned.apk"
 
 "$BT/apksigner" verify --print-certs "$OUT/CarWithAllApps.apk" | head -6
+rm -f "$OUT/base.apk" "$OUT/aligned.apk" "$OUT/res.zip" "$OUT"/*.idsig
 ls -lh "$OUT/CarWithAllApps.apk"

@@ -6,7 +6,7 @@
 
     <uses-sdk
         android:minSdkVersion="29"
-        android:targetSdkVersion="33" />
+        android:targetSdkVersion="34" />
 
     <!-- Android 11+ package visibility: the settings UI enumerates the
          launcher activities of every installed app. -->
